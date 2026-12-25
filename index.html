@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title> باقة الورود لاميرتي</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <audio id="bgm" src="music.mp3" preload="auto" loop playsinline></audio>
+
+  <div id="opening-caption" class="caption top-caption" aria-live="polite"></div>
+
+  <div id="closing-block" class="closing-block" aria-live="polite">
+    <div id="closing-caption" class="caption closing-caption"></div>
+    <div class="closing-footer" dir="ltr">
+      <div id="dev-signature" class="dev-signature">
+        <span class="sig-name">BERLIN</span>
+        <span class="sig-handle">@IQA44</span>
+      </div>
+      <span class="closing-sep" aria-hidden="true">|</span>
+      <button id="music-toggle" class="music-toggle" type="button" aria-label="تشغيل الأغنية" aria-pressed="false">
+        <span id="music-toggle-label">تشغيل الأغنية</span>
+      </button>
+    </div>
+  </div>
+
+  <section id="greeting-card" class="greeting-card" aria-live="polite" aria-hidden="true">
+    <div class="greeting-inner">
+      <h2 class="greeting-heading">عزيزتي مريم</h2>
+      <div class="greeting-body">
+        <p class="bayt"><span class="shatr">سِوَاكِ فِي البّالِ يَا حَسْنَاءُ مَا خَطَرَا</span><span class="sep" aria-hidden="true">***</span><span class="shatr">وَغَيْرُ ذِكْرِكِ هَذَا القَلْبُ مَا ذَكَرَا</span></p>
+        <p class="bayt"><span class="shatr">حَدَّثْتُ عَنْكِ وُرٌوْدَ الدّارِ فابْتَسَمَتْ</span><span class="sep" aria-hidden="true">***</span><span class="shatr">كَأَنَّها قَدْ رَأَتْ فِي ذِكْرِكِ المَطَرَا</span></p>
+        <p class="bayt"><span class="shatr">فَأَصْبَحَ اسمُكِ لِلوَرْدَاتِ أغْنِيَةً</span><span class="sep" aria-hidden="true">***</span><span class="shatr">وَغيْرُ عطرْكِ فِي البُسْتَانِ ما انْتَشَرا</span></p>
+        <p class="bayt"><span class="shatr">الشَّمْسُ أَنْتِ..وَأنْتِ البَدْرُ مُكْتَمِلٌ</span><span class="sep" aria-hidden="true">***</span><span class="shatr">بِحُسْنِكِ اليَوْمَ كلُّ الكَوْنِ قَدْ سُحِرَا</span></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="start-screen" class="start-screen">
+    <div class="start-aura"></div>
+    <div class="start-card">
+      <div class="start-badge">الى مريمي </div>
+      <h1 class="start-title">انتي جاهز؟</h1>
+      <p class="start-subtitle"></p>
+      <button id="start-btn" class="start-btn" type="button">
+        <span class="btn-glow"></span>
+        <span>اييي عبودييي</span>
+      </button>
+      <div class="start-brand" dir="ltr">Forever Bloom Py: BERLIN @IQA44 </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
