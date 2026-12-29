@@ -477,18 +477,16 @@
     introCY = height / 2 - (b.y0 + b.y1) / 2;
   }
 
-  // Size the poem so the longest verse stays on one line with any Arabic font
-  const poem = document.querySelector(".greeting-body");
-  const bayts = Array.from(poem.querySelectorAll(".bayt"));
-  function fitPoem() {
-    poem.style.fontSize = "";
-    const base = parseFloat(getComputedStyle(poem).fontSize);
-    const need = Math.max(...bayts.map((row) =>
-      Array.from(row.children).reduce((w, el) => w + el.offsetWidth, 6 * (row.children.length - 1))));
-    if (!need || !poem.clientWidth) return;
-    poem.style.fontSize = `${Math.min(16, base * (poem.clientWidth / need) * 0.98)}px`;
+  // Falling white stars on the start screen
+  const stars = document.getElementById("stars");
+  for (let i = 0; i < 70; i++) {
+    const star = document.createElement("i");
+    const size = 1 + Math.random() * 2.2;
+    const dur = 7 + Math.random() * 9;
+    star.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;` +
+      `opacity:${0.25 + Math.random() * 0.55};animation-duration:${dur}s;animation-delay:${-Math.random() * dur}s;--y:${Math.random() * 100}%`;
+    stars.appendChild(star);
   }
-  if (document.fonts) document.fonts.ready.then(fitPoem);
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -498,7 +496,6 @@
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fitIntroCamera();
-    fitPoem();
   }
   window.addEventListener("resize", resize);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
