@@ -220,10 +220,10 @@ body { position: fixed; inset: 0; }
   text-align: center;
   direction: rtl;
   border-radius: 26px;
-  background: rgba(58, 0, 16, 0.30);
-  border: 1px solid rgba(248, 182, 196, 0.30);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  background: rgba(58, 0, 16, 0.14);
+  border: 1px solid rgba(248, 182, 196, 0.34);
+  overflow-y: auto;
+  touch-action: pan-y;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6),
               inset 0 1px 0 rgba(248, 182, 196, 0.18),
               0 0 60px rgba(196, 30, 58, 0.14);
@@ -407,4 +407,29 @@ body { position: fixed; inset: 0; }
   .start-title { font-size: 1.3rem; margin-bottom: 4px; }
   .start-btn { min-height: 44px; padding: 8px 24px; }
   .start-brand { margin-top: 8px; }
+}
+/* الرسالة */
+.greeting-card { padding: 16px 12px 92px; }
+.greeting-card.visible .greeting-inner { pointer-events: auto; }
+.letter { font-size: clamp(0.82rem, 3.6vw, 1rem); line-height: 1.75; text-align: justify; text-align-last: center; color: #fff0f4; text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 20px #000; }
+.greeting-card .greeting-inner { max-width: min(430px, 100%); padding: 16px 16px; }
+.beats { display: inline-block; white-space: nowrap; }
+.beats span { display: inline-block; margin: 0 2px; animation: beat 1.25s ease-in-out infinite; }
+@keyframes beat {
+  0%, 45%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #c41e3a); opacity: .65; }
+  12% { transform: scale(1.35); filter: drop-shadow(0 0 9px #ff4d6d); opacity: 1; }
+  22% { transform: scale(1.05); opacity: .75; }
+  32% { transform: scale(1.25); filter: drop-shadow(0 0 8px #ff4d6d); opacity: 1; }
+}
+
+/* الواجهة الأولى */
+.start-message { font-size: 1.12rem; line-height: 1.9; color: #ffe6ee; direction: rtl; }
+.start-hint { margin: 10px 0 22px; font-size: 1rem; color: var(--muted); direction: rtl; }
+.stars { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.stars i { position: absolute; top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #fff; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(18px, 110vh); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .stars i { animation: none; top: var(--y); }
+  .beats span { animation: none; }
 }
