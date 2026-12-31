@@ -6,22 +6,22 @@
   const CAM_Z_START    = 385.0;
   const CAM_Z_END      = 980.0;
 
-  const STAGE1_END = 2.4;
-  const STAGE2_END = 4.4;
-  const EMERGE_START = 2.2;          // bouquet rises while the main rose retreats
-  const EMERGE_DUR = 2.4;
-  const BOW_APPEAR_START = 6.0;
-  const BOW_APPEAR_DUR = 1.2;
-  const CLOSING_BOX_TIME = 8.6;
+  const BOW_TIE_TIME = 21.3;
+  const STAGE1_END = 4.2;
+  const STAGE2_END = 6.5;
+  const EMERGE_START = 5.8;
+  const EMERGE_DUR = 3.0;
+  const LEAF_START = 12.0;
+  const WRAP_START = 14.0;
+  const RIBBON_START = 17.5;
+  const TIGHTEN_START = BOW_TIE_TIME - 1.0;
+  const CLOSING_BOX_TIME = BOW_TIE_TIME + 1.0;
 
-  const INTRO_FILL = 0.87;           // opening rose: share of the viewport width
-  const MAIN_SPIN  = Math.PI * 2;    // Y-axis turn of the main rose while it retreats
-  const BOUQUET_APPEAR_START = 2.6;  // stems, leaves and wrapper start to appear
+  const INTRO_FILL = 0.87;          
+  const MAIN_SPIN  = Math.PI * 2;    
 
-  // Rose flight after the bow opens (seconds)
   const SCATTER_DELAY = 0.10, SCATTER_STAGGER = 0.05, SCATTER_DUR = 1.5;
   const EXTRA_DELAY   = 0.35, EXTRA_STAGGER   = 0.07, EXTRA_DUR   = 1.45;
-  // Moment the last of the 7 bouquet roses / 7 extra roses has arrived
   const REVEAL_END = Math.max(
     SCATTER_DELAY + 6 * SCATTER_STAGGER + SCATTER_DUR,
     EXTRA_DELAY + 6 * EXTRA_STAGGER + EXTRA_DUR
@@ -74,6 +74,8 @@
   const musicToggle      = document.getElementById("music-toggle");
   const musicToggleLabel = document.getElementById("music-toggle-label");
   let userPaused = false;
+  let audioFailed = false;
+  bgm.addEventListener("error", () => { audioFailed = true; });
   let musicPlaying = false;
 
   function updateMusicToggle() {
@@ -199,19 +201,19 @@
   // Bouquet geometry
   const waistY = 148;
   const ROSE_SPECS = [
-    { dx: 0, dy: -102, dz: 60, scale: 1.00, tx: 0.56, tz: 0.00, b0: 0.15, b1: 2.20,
+    { dx: 0, dy: -102, dz: 60, scale: 1.00, tx: 0.56, tz: 0.00, b0: 0.15, b1: 4.00,
       nPet: 32, pu: 9, pv: 6, delay: 0.15 },
-    { dx: -144, dy: -118, dz: 20, scale: 0.68, tx: 0.52, tz: -0.32, b0: 2.20, b1: 3.75,
+    { dx: -144, dy: -118, dz: 20, scale: 0.68, tx: 0.52, tz: -0.32, b0: 6.50, b1: 8.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.00 },
-    { dx: 142, dy: -124, dz: 24, scale: 0.70, tx: 0.54, tz: 0.34, b0: 2.45, b1: 3.95,
+    { dx: 142, dy: -124, dz: 24, scale: 0.70, tx: 0.54, tz: 0.34, b0: 7.50, b1: 9.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.04 },
-    { dx: -182, dy: -46, dz: 10, scale: 0.62, tx: 0.58, tz: -0.46, b0: 2.70, b1: 4.15,
+    { dx: -182, dy: -46, dz: 10, scale: 0.62, tx: 0.58, tz: -0.46, b0: 8.50, b1: 10.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.08 },
-    { dx: 180, dy: -44, dz: 14, scale: 0.56, tx: 0.56, tz: 0.46, b0: 2.85, b1: 4.55,
+    { dx: 180, dy: -44, dz: 14, scale: 0.56, tx: 0.56, tz: 0.46, b0: 9.50, b1: 11.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.12 },
-    { dx: -76, dy: -188, dz: -32, scale: 0.72, tx: 0.46, tz: -0.18, b0: 3.05, b1: 4.75,
+    { dx: -76, dy: -188, dz: -32, scale: 0.72, tx: 0.46, tz: -0.18, b0: 10.50, b1: 12.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.16 },
-    { dx: 80, dy: -186, dz: -28, scale: 0.70, tx: 0.46, tz: 0.18, b0: 3.25, b1: 4.95,
+    { dx: 80, dy: -186, dz: -28, scale: 0.70, tx: 0.46, tz: 0.18, b0: 11.50, b1: 13.50,
       nPet: 22, pu: 7, pv: 5, delay: 0.20 },
   ];
 
@@ -510,13 +512,13 @@
     if (musicToggle) musicToggle.classList.add("visible");
     bgm.volume = 0.8;
     const playing = bgm.play();
-    if (playing) playing.catch(playStartChord);
+    if (playing) playing.catch(() => { audioFailed = true; playStartChord(); });
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(loop);
   });
 
   function isBowInteractive() {
-    return started && !bow.opened && simTime >= 6.2;
+    return started && !bow.opened && simTime >= BOW_TIE_TIME;
   }
 
   function tailAt(px, py) {
@@ -664,9 +666,16 @@
 
   function loop(ts) {
     const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    const realDt = Math.min(0.25, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     const motionScale = reducedMotion ? 0.35 : 1.0;
-    simTime += dt;
+    // قبل الشدة: الأنيميشن يمشي على وقت الأغنية. بعدها أو بلا صوت: وقت عادي
+    if (!audioFailed && !bgm.paused && simTime < BOW_TIE_TIME + 0.2) {
+      const drift = bgm.currentTime - (simTime + realDt);
+      simTime = Math.abs(drift) > 0.25 ? bgm.currentTime : simTime + realDt + drift * 0.1;
+    } else {
+      simTime += realDt;
+    }
 
     parallax.x += (parallax.tx - parallax.x) * Math.min(1, dt * 5);
     parallax.y += (parallax.ty - parallax.y) * Math.min(1, dt * 5);
@@ -707,10 +716,8 @@
 
     const emergeT = clamp01((sec - EMERGE_START) / EMERGE_DUR);
     const emergeY = (1 - easeInOutQuint(emergeT)) * 180;
-    const stemReveal = smootherstep(clamp01((sec - BOUQUET_APPEAR_START) / 2.0));
-    const wrapFade = smootherstep((sec - BOUQUET_APPEAR_START) / 1.8);
-    const bowAppear = smootherstep((sec - BOW_APPEAR_START) / BOW_APPEAR_DUR);
-
+    const bowAppear = sec >= RIBBON_START ? 1 : 0;
+    const loose = 1 - easeInOutCubic(sec - TIGHTEN_START); // 0 بالضبط عند الشدة
     const swayYaw = Math.sin(sec * 0.42) * 0.14 * motionScale;
     const breath = 1 + Math.sin(sec * 1.1) * 0.012 * motionScale;
 
@@ -757,8 +764,7 @@
 
     // Wrapper and leaves stay fully visible until the ribbon is pulled, then disappear fast.
     // Bouquet stems also disappear immediately after the pull.
-    const wrapAlpha = wrapFade *
-      (bow.opened ? 1 - smootherstep(openElapsed / WRAP_DIM_DUR) : 1);
+    const wrapAlpha = (bow.opened ? 1 - smootherstep(openElapsed / WRAP_DIM_DUR) : 1);
     const stemFade = bow.opened ? 1 - smootherstep(openElapsed / 0.3) : 1;
     const ribbonFade = bow.opened ? 1 - smootherstep((openElapsed - 0.2) / 0.9) : 1;
     const ribbonAlpha = bowAppear * ribbonFade;
@@ -824,13 +830,20 @@
           const sy = camCY + (ry + baseY + dShiftY) * proj;
           if (sx < -30 || sx > width + 30 || sy < -30 || sy > height + 30) continue;
 
+          const span = spec.b1 - spec.b0;
+          const g = easeOutCubic((sec - spec.b0 - p.t * span * 0.45) / (span * 0.55));
+          if (g <= 0) continue;
+          const swirl = reducedMotion ? 0 : (1 - g) * (30 + (i % 17) * 7) * proj;
+          const ang = i * golden + (1 - g) * 4;
+
           const rgb = roseColor(p.v, p.t);
           const shade = Math.max(0.4, Math.min(1.25, 1.28 - (depth - 450) / 1450));
           const targetSz = 10.5 * proj * p.baseSize * 0.33;
           const sz = Math.max(1.2, Math.min(8.5, targetSz));
           const rimK = Math.pow(p.t, 1.5) * Math.pow(clamp01((p.v - 0.55) / 0.45), 1.2);
           renderList.push({
-            sx, sy, depth, sz, alpha: roseAlpha,
+            sx: sx + Math.cos(ang) * swirl, sy: sy + Math.sin(ang) * swirl,
+            depth, sz, alpha: roseAlpha * g,
             r: Math.min(255, Math.round(rgb[0] * shade)),
             g: Math.min(255, Math.round(rgb[1] * shade)),
             b: Math.min(255, Math.round(rgb[2] * shade)),
@@ -841,7 +854,9 @@
       }
 
       // Bouquet stems fade fast after open (fix for leftover green)
-      const stemAlpha = smootherstep((sec - BOUQUET_APPEAR_START) / 0.8) * stemFade;
+      const stemStart = Math.max(spec.b0, EMERGE_START);
+      const stemReveal = smootherstep((sec - stemStart) / 2.0);
+      const stemAlpha = smootherstep((sec - stemStart) / 0.8) * stemFade;
       if (stemAlpha > 0.01 && stemReveal > 0.001) {
         const stem = roseObj.stem;
         const minFrac = 1 - stemReveal;
@@ -1092,14 +1107,16 @@
         const [rx, ry, rz] = rotateXYZ(lp.x * breath, (lp.y + emergeY) * breath, lp.z * breath, 0.08, swayYaw, 0);
         const depth = rz + camZ;
         if (depth <= 80) continue;
+        const grow = easeOutCubic((sec - LEAF_START - (i % 40) * 0.05) / 1.0);
+        if (grow <= 0) continue;
         const proj = (FOCAL * stageScale) / depth;
         const sx = cx + rx * proj;
         const sy = camCY + ry * proj;
         if (sx < -25 || sx > width + 25 || sy < -25 || sy > height + 25) continue;
         renderList.push({
           sx, sy, depth,
-          sz: Math.max(1.2, Math.min(4.2, 10 * proj * lp.baseSize * 0.33)),
-          alpha: wrapAlpha,
+          sz: Math.max(1.2, Math.min(4.2, 10 * proj * lp.baseSize * 0.33 * grow)),
+          alpha: wrapAlpha * grow,
           r: Math.round(lerp(PALETTE.stemLo[0], PALETTE.stemHi[0], lp.shade)),
           g: Math.round(lerp(PALETTE.stemLo[1], PALETTE.stemHi[1], lp.shade)),
           b: Math.round(lerp(PALETTE.stemLo[2], PALETTE.stemHi[2], lp.shade)),
@@ -1118,11 +1135,14 @@
         const sx = cx + rx * proj;
         const sy = camCY + ry * proj;
         if (sx < -25 || sx > width + 25 || sy < -25 || sy > height + 25) continue;
+        const rise = (waistY + 162 - wp.y) / (waistY + 402);
+        const weave = easeOutCubic((sec - WRAP_START - rise * 2.7) / 0.8);
+        if (weave <= 0) continue;
         const f = 0.62 + 0.38 * wp.front;
         renderList.push({
-          sx, sy, depth,
+          sx, sy: sy + (1 - weave) * 34, depth,
           sz: Math.max(1.2, Math.min(4.6, 10 * proj * wp.baseSize * 0.35)),
-          alpha: wrapAlpha,
+          alpha: wrapAlpha * weave,
           r: Math.round(lerp(PALETTE.wrapLo[0], PALETTE.wrapHi[0], wp.pleat * 0.8) * f),
           g: Math.round(lerp(PALETTE.wrapLo[1], PALETTE.wrapHi[1], wp.pleat * 0.8) * f),
           b: Math.round(lerp(PALETTE.wrapLo[2], PALETTE.wrapHi[2], wp.pleat * 0.8) * f),
@@ -1158,6 +1178,17 @@
           y = waistY + (y - waistY) * (1 + ribbonPull * 0.1 - k * 0.65);
         }
 
+        const order = rb.part === "loop" ? rb.t : rb.part === "tail" ? 1 - rb.v : 1;
+        const arrive = easeOutCubic((sec - RIBBON_START - order * 2.0) / 0.8);
+        if (arrive <= 0) continue;
+        if (loose > 0) {
+          if (rb.part === "loop") { x *= 1 + 0.3 * loose; y = waistY + (y - waistY) * (1 + 0.4 * loose); }
+          else if (rb.part === "tail") x += rb.side * rb.v * 34 * loose;
+          else { x *= 1 + 0.8 * loose; y = waistY + (y - waistY) * (1 + 0.8 * loose); }
+        }
+        x += rb.side * 240 * (1 - arrive);
+        y += Math.sin(order * 9 + sec * 3) * 40 * (1 - arrive);
+
         if (bow.opened) {
           const t = Math.max(0, openElapsed - 0.9 - (1 - s) * 0.25);
           slide = 150 * t * t;
@@ -1186,7 +1217,7 @@
         renderList.push({
           sx, sy, depth,
           sz: Math.max(1.2, Math.min(4.2, 10 * proj * rb.baseSize * 0.33)),
-          alpha: ribbonAlpha,
+          alpha: ribbonAlpha * arrive,
           r: Math.round(lerp(PALETTE.ribLo[0], PALETTE.ribHi[0], light)),
           g: Math.round(lerp(PALETTE.ribLo[1], PALETTE.ribHi[1], light)),
           b: Math.round(lerp(PALETTE.ribLo[2], PALETTE.ribHi[2], light)),
@@ -1288,7 +1319,24 @@
       }
     }
 
-    const tagIntro = smootherstep((sec - 6.0) / 0.9);
+    const burst = (sec - BOW_TIE_TIME) / 1.6;
+    if (burst >= 0 && burst < 1 && !bow.opened && !reducedMotion) {
+      const R = 190 * knotProj;
+      const flash = ctx.createRadialGradient(bow.restSX, bow.restSY, 1, bow.restSX, bow.restSY, R);
+      flash.addColorStop(0, `rgba(255, 214, 220, ${0.55 * Math.pow(1 - burst, 2)})`);
+      flash.addColorStop(1, "rgba(196, 30, 58, 0)");
+      ctx.fillStyle = flash;
+      ctx.fillRect(bow.restSX - R, bow.restSY - R, R * 2, R * 2);
+      ctx.fillStyle = "#ffe6ee";
+      ctx.globalAlpha = 1 - burst;
+      for (let i = 0; i < 90; i++) {
+        const d = easeOutCubic(burst) * (90 + (i % 13) * 24) * knotProj;
+        ctx.fillRect(bow.restSX + Math.cos(i * golden) * d, bow.restSY + Math.sin(i * golden) * d + burst * burst * 40, 2.2, 2.2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const tagIntro = smootherstep((sec - BOW_TIE_TIME) / 0.9);
     const tagExit = bow.opened ? 1 - smootherstep(openElapsed / 1.1) : 1;
     const tagAlpha = tagIntro * tagExit;
     if (tagAlpha > 0.01) {
