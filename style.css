@@ -433,3 +433,8 @@ body { position: fixed; inset: 0; }
   .stars i { animation: none; top: var(--y); }
   .beats span { animation: none; }
 }
+
+.letter { text-align: center; }
+.letter p + p { margin-top: 0.9em; }
+.greeting-card .greeting-inner { overscroll-behavior: contain; }
+.closing-block:not(.visible) .music-toggle { visibility: hidden; pointer-events: none; }
